@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Attendance Register</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F1E4;
+    --paper-line:#DDD3B8;
+    --ink:#1C2B3A;
+    --ink-soft:#5B6B7A;
+    --red:#B5442E;
+    --red-soft:#F1DAD2;
+    --gold:#A9822F;
+    --green:#3C6E52;
+    --green-soft:#DCE7DD;
+    --white:#FFFDF8;
+    --radius:10px;
+    --shadow:0 2px 10px rgba(28,43,58,0.08);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    background-image:linear-gradient(var(--paper-line) 1px, transparent 1px);
+    background-size:100% 42px;
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    padding-bottom:120px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  header{
+    padding:28px 20px 16px;
+    background:linear-gradient(180deg, var(--paper) 60%, transparent);
+  }
+  .eyebrow{
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin:0 0 6px;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:clamp(24px,6vw,32px);
+    margin:0 0 16px;
+    line-height:1.1;
+  }
+  .subject-select-wrap{
+    margin-bottom:14px;
+  }
+  .subject-select-wrap label{
+    display:block;
+    font-size:10px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    font-weight:600;
+    margin-bottom:5px;
+  }
+  select#subjectSelect{
+    width:100%;
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:15px;
+    padding:12px 14px;
+    border-radius:10px;
+    border:1.5px solid var(--ink);
+    background:var(--white) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9'><path d='M1 1l6 6 6-6' stroke='%231C2B3A' stroke-width='2' fill='none'/></svg>") no-repeat right 14px center;
+    appearance:none;
+    -webkit-appearance:none;
+    color:var(--ink);
+  }
+  .subject-meta{
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    margin-top:6px;
+  }
+  .meta-row{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+  .meta-field{display:flex; flex-direction:column; gap:3px;}
+  .meta-field label{
+    font-size:10px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--ink-soft); font-weight:600;
+  }
+  .meta-field input[type="date"]{
+    font-family:'Space Mono',monospace;
+    font-size:14px;
+    border:1px solid var(--paper-line);
+    background:var(--white);
+    border-radius:8px;
+    padding:8px 10px;
+    color:var(--ink);
+  }
+
+  .toolbar{
+    display:flex; gap:10px; padding:16px 20px 14px; flex-wrap:wrap;
+  }
+  button{font-family:'Inter',sans-serif; cursor:pointer; border:none;}
+  .btn{
+    font-size:13px; font-weight:600; padding:9px 16px; border-radius:999px;
+    border:1px solid var(--ink); background:var(--white); color:var(--ink);
+    transition:transform .12s ease, background .12s ease;
+  }
+  .btn:active{transform:scale(0.96);}
+  .btn.primary{background:var(--ink); color:var(--white);}
+  .btn.subtle{border-color:var(--paper-line); color:var(--ink-soft);}
+
+  .summary{display:flex; gap:10px; padding:0 20px 16px; flex-wrap:wrap;}
+  .chip{
+    font-family:'Space Mono',monospace; font-size:12px; padding:6px 12px;
+    border-radius:999px; display:flex; align-items:center; gap:6px;
+  }
+  .chip.total{background:var(--white); border:1px solid var(--paper-line); color:var(--ink-soft);}
+  .chip.present{background:var(--green-soft); color:var(--green);}
+  .chip.absent{background:var(--red-soft); color:var(--red);}
+
+  .table-wrap{
+    margin:0 14px; background:var(--white); border-radius:var(--radius);
+    box-shadow:var(--shadow); overflow:hidden; border:1px solid var(--paper-line);
+  }
+  table{width:100%; border-collapse:collapse;}
+  thead th{
+    text-align:left; font-size:10px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--ink-soft); padding:12px 10px; border-bottom:1px solid var(--paper-line);
+    background:#FBF8EF; position:sticky; top:0;
+  }
+  th.col-check, td.col-check{text-align:center; width:64px;}
+  th.col-sno, td.col-sno{width:36px; color:var(--ink-soft); font-family:'Space Mono',monospace; font-size:12px;}
+  th.col-remove, td.col-remove{width:36px; text-align:center;}
+  tbody tr{border-bottom:1px solid #EFE9D8; transition:background .15s ease;}
+  tbody tr:last-child{border-bottom:none;}
+  tbody tr.is-absent{background:var(--red-soft);}
+  td{padding:10px; font-size:14px; vertical-align:middle;}
+  td.roll-cell{font-family:'Space Mono',monospace; font-weight:700; font-size:13px; color:var(--ink); white-space:nowrap;}
+  td.name-cell{font-weight:500;}
+  .editable-input{
+    width:100%; border:1px solid var(--paper-line); border-radius:6px;
+    padding:6px 8px; font-family:inherit; font-size:13px; background:#FFFEFA;
+  }
+  .roll-input{font-family:'Space Mono',monospace; font-weight:700;}
+  .absent-toggle{
+    width:26px; height:26px; border-radius:7px; border:2px solid var(--ink-soft);
+    background:var(--white); display:inline-flex; align-items:center; justify-content:center;
+  }
+  .absent-toggle.checked{background:var(--red); border-color:var(--red);}
+  .absent-toggle.checked::after{content:"✕"; color:var(--white); font-size:14px; font-weight:700;}
+  .remove-row-btn{
+    width:24px; height:24px; border-radius:50%; background:var(--red-soft); color:var(--red);
+    font-size:14px; line-height:1; display:inline-flex; align-items:center; justify-content:center;
+  }
+  .add-row-bar{padding:12px; display:flex; justify-content:center; background:#FBF8EF;}
+  .empty-note{padding:24px; text-align:center; color:var(--ink-soft); font-size:13px;}
+
+  .fab{
+    position:fixed; right:18px; bottom:22px; width:60px; height:60px; border-radius:50%;
+    background:var(--green); color:var(--white); box-shadow:0 8px 20px rgba(60,110,82,0.4);
+    display:flex; align-items:center; justify-content:center; z-index:40;
+    transition:transform .15s ease;
+  }
+  .fab:active{transform:scale(0.92);}
+  .fab svg{width:28px; height:28px;}
+
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(28,43,58,0.55);
+    display:flex; align-items:flex-end; justify-content:center; z-index:60;
+    opacity:0; pointer-events:none; transition:opacity .18s ease;
+  }
+  .modal-overlay.open{opacity:1; pointer-events:auto;}
+  .modal{
+    background:var(--paper); width:100%; max-width:520px; border-radius:18px 18px 0 0;
+    padding:22px 20px 26px; transform:translateY(16px); transition:transform .18s ease;
+    max-height:88vh; overflow-y:auto; position:relative;
+  }
+  .modal-overlay.open .modal{transform:translateY(0);}
+  .modal h2{font-family:'Fraunces',serif; font-size:20px; margin:0 0 4px;}
+  .modal p.sub{margin:0 0 14px; font-size:13px; color:var(--ink-soft);}
+  .modal textarea{
+    width:100%; min-height:180px; border:1px solid var(--paper-line); border-radius:10px;
+    padding:12px; font-family:'Space Mono',monospace; font-size:13px; background:var(--white);
+    color:var(--ink); resize:vertical; line-height:1.6;
+  }
+  .modal-actions{display:flex; gap:10px; margin-top:14px;}
+  .modal-actions .btn{flex:1; text-align:center;}
+  .close-x{position:absolute; top:14px; right:16px; font-size:20px; color:var(--ink-soft); background:none;}
+
+  @media (max-width:480px){
+    td, thead th{padding:8px 6px; font-size:13px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="eyebrow">BE PROD SW</p>
+  <h1>Attendance Register</h1>
+
+  <div class="subject-select-wrap">
+    <label for="semSelect">Semester</label>
+    <select id="semSelect">
+      <option value="7">Sem 7</option>
+      <option value="8">Sem 8</option>
+    </select>
+    <label for="subjectSelect" style="margin-top:10px; display:block;">Elective / Subject</label>
+    <select id="subjectSelect"></select>
+    <div class="subject-meta" id="subjectMeta"></div>
+  </div>
+
+  <div class="meta-row">
+    <div class="meta-field">
+      <label for="classDate">Date</label>
+      <input type="date" id="classDate">
+    </div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <button class="btn primary" id="editToggleBtn">Edit roster</button>
+  <button class="btn subtle" id="markAllPresentBtn">Mark all present</button>
+</div>
+
+<div class="summary">
+  <span class="chip total" id="totalChip">Total 0</span>
+  <span class="chip present" id="presentChip">Present 0</span>
+  <span class="chip absent" id="absentChip">Absent 0</span>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th class="col-sno">#</th>
+        <th>Roll No</th>
+        <th>Name</th>
+        <th class="col-check">Absent</th>
+        <th class="col-remove" id="removeHeader" style="display:none;"></th>
+      </tr>
+    </thead>
+    <tbody id="rosterBody"></tbody>
+  </table>
+  <div class="add-row-bar" id="addRowBar" style="display:none;">
+    <button class="btn subtle" id="addRowBtn">+ Add student</button>
+  </div>
+</div>
+
+<div class="fab" id="shareFab" title="Share absentees">
+  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M17.6 6.4A8.4 8.4 0 0 0 4.1 16.1L3 21l5-1.1a8.4 8.4 0 0 0 12.6-7.3 8.3 8.3 0 0 0-3-6.2Z" stroke="white" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M9 8.7c-.2.5-.2 1.6.6 2.9.9 1.5 2.4 2.7 3.9 3.2 1.1.4 1.8.1 2.2-.2.3-.3.5-.9.4-1.2-.1-.2-.3-.3-.6-.5l-1.4-.7c-.3-.1-.5-.1-.7.1l-.5.6c-.2.2-.4.2-.6.1-.6-.3-1.3-.8-1.8-1.4-.5-.6-.8-1.2-1-1.7-.1-.2 0-.4.2-.6l.5-.5c.2-.2.2-.4.1-.7l-.6-1.5c-.1-.3-.3-.5-.6-.5-.3 0-.7 0-1 .2Z" fill="white"/>
+  </svg>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <button class="close-x" id="closeModalBtn">&times;</button>
+    <h2>Share absentees</h2>
+    <p class="sub">Review or edit the message, then send it to WhatsApp.</p>
+    <textarea id="shareText"></textarea>
+    <div class="modal-actions">
+      <button class="btn subtle" id="resetTextBtn">Reset text</button>
+      <button class="btn primary" id="sendWhatsappBtn">Send to WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---- Subject data (SEM 7: Odd Sem 2026, SEM 8 below) ----
+const electivesRaw = {
+  "23P017": {
+    name: "Statistical Quality Control",
+    tutor: "Muthuram N",
+    students: [
+      ["23P603","Aishaa Nihar Z"],["23P605","Ari Prasanna V"],["23P606","Arun Ramanathan U"],
+      ["23P608","Bhagavath N"],["23P611","Dharneesh R"],["23P612","Dhivagar A"],
+      ["23P613","Ganesh Narayanan"],["23P617","Kancia Roslin Mary S"],["23P618","Karthick P"],
+      ["23P620","Kishore Kannan B"],["23P631","Prithi P"],["23P632","Raghav D S"],
+      ["23P633","Rinu Joseph R"],["23P635","Sandhiya M"],["23P636","Sanjay K"],
+      ["23P638","Sivani B S"],["23P641","Velan S"],["23P642","Vijayabaskar G D"],
+      ["23P643","Vishal N"],["24P910","Suriyavarman M"]
+    ]
+  },
+  "23P009": {
+    name: "Enterprise Resource Planning",
+    tutor: "Mohanraj R",
+    students: [
+      ["23P601","Aathisaran P"],["23P604","Ajayraj V"],["23P606","Arun Ramanathan U"],
+      ["23P607","Ashok Kumar T"],["23P608","Bhagavath N"],["23P610","Devadharshini R"],
+      ["23P612","Dhivagar A"],["23P616","Jeyanth J"],["23P618","Karthick P"],
+      ["23P621","Lalith Kumar J A"],["23P622","Mathan S"],["23P624","Mugeshpandi B"],
+      ["23P627","Peo Daniel I"],["23P630","Prashanth D"],["23P631","Prithi P"],
+      ["23P633","Rinu Joseph R"],["23P635","Sandhiya M"],["23P637","Saravanan M"],
+      ["23P638","Sivani B S"],["23P639","Sree Pranesh J"],["23P641","Velan S"],
+      ["23P642","Vijayabaskar G D"],["23P643","Vishal N"],["24P902","Ashil Jeferry M"],
+      ["24P904","Lingeswaran D"],["24P905","Matheshwaran A"],["24P906","Mohammed Safirul Haq M"],
+      ["24P907","Santhosh R"],["24P908","Sri Hari G M"],["24P910","Suriyavarman M"],
+      ["24P911","Surya N J"],["24P912","Thamizhselvam K"],["24P913","Vijay Kumar T"],
+      ["24P914","Vishal M"]
+    ]
+  },
+  "23P012": {
+    name: "Lean Manufacturing",
+    tutor: "Vigneswaran C",
+    students: [
+      ["23P601","Aathisaran P"],["23P602","Aathithiya M"],["23P603","Aishaa Nihar Z"],
+      ["23P604","Ajayraj V"],["23P605","Ari Prasanna V"],["23P606","Arun Ramanathan U"],
+      ["23P607","Ashok Kumar T"],["23P608","Bhagavath N"],["23P610","Devadharshini R"],
+      ["23P611","Dharneesh R"],["23P612","Dhivagar A"],["23P613","Ganesh Narayanan"],
+      ["23P614","Hareswara S M"],["23P616","Jeyanth J"],["23P617","Kancia Roslin Mary S"],
+      ["23P618","Karthick P"],["23P619","Kishore T"],["23P620","Kishore Kannan B"],
+      ["23P621","Lalith Kumar J A"],["23P622","Mathan S"],["23P624","Mugeshpandi B"],
+      ["23P627","Peo Daniel I"],["23P628","Perarasu R"],["23P630","Prashanth D"],
+      ["23P631","Prithi P"],["23P632","Raghav D S"],["23P633","Rinu Joseph R"],
+      ["23P635","Sandhiya M"],["23P636","Sanjay K"],["23P637","Saravanan M"],
+      ["23P638","Sivani B S"],["23P639","Sree Pranesh J"],["23P640","Vanmeeganathan U"],
+      ["23P641","Velan S"],["23P642","Vijayabaskar G D"],["23P643","Vishal N"],
+      ["24P902","Ashil Jeferry M"],["24P904","Lingeswaran D"],["24P905","Matheshwaran A"],
+      ["24P906","Mohammed Safirul Haq M"],["24P907","Santhosh R"],["24P908","Sri Hari G M"],
+      ["24P909","Sriram T"],["24P910","Suriyavarman M"],["24P911","Surya N J"],
+      ["24P912","Thamizhselvam K"],["24P913","Vijay Kumar T"],["24P914","Vishal M"]
+    ]
+  },
+  "23P021": {
+    name: "Factory Automation",
+    tutor: "Naveen Anthuvan R",
+    students: [
+      ["23P602","Aathithiya M"],["23P603","Aishaa Nihar Z"],["23P605","Ari Prasanna V"],
+      ["23P611","Dharneesh R"],["23P613","Ganesh Narayanan"],["23P614","Hareswara S M"],
+      ["23P617","Kancia Roslin Mary S"],["23P619","Kishore T"],["23P620","Kishore Kannan B"],
+      ["23P628","Perarasu R"],["23P632","Raghav D S"],["23P636","Sanjay K"],
+      ["23P640","Vanmeeganathan U"],["24P909","Sriram T"]
+    ]
+  },
+  "23P003": {
+    name: "Financial Management",
+    tutor: "Muralidhar D",
+    students: [
+      ["23P601","Aathisaran P"],["23P602","Aathithiya M"],["23P603","Aishaa Nihar Z"],
+      ["23P604","Ajayraj V"],["23P605","Ari Prasanna V"],["23P606","Arun Ramanathan U"],
+      ["23P607","Ashok Kumar T"],["23P608","Bhagavath N"],["23P610","Devadharshini R"],
+      ["23P611","Dharneesh R"],["23P612","Dhivagar A"],["23P613","Ganesh Narayanan"],
+      ["23P614","Hareswara S M"],["23P616","Jeyanth J"],["23P617","Kancia Roslin Mary S"],
+      ["23P618","Karthick P"],["23P619","Kishore T"],["23P620","Kishore Kannan B"],
+      ["23P621","Lalith Kumar J A"],["23P622","Mathan S"],["23P624","Mugeshpandi B"],
+      ["23P627","Peo Daniel I"],["23P628","Perarasu R"],["23P630","Prashanth D"],
+      ["23P631","Prithi P"],["23P632","Raghav D S"],["23P633","Rinu Joseph R"],
+      ["23P635","Sandhiya M"],["23P636","Sanjay K"],["23P637","Saravanan M"],
+      ["23P638","Sivani B S"],["23P639","Sree Pranesh J"],["23P640","Vanmeeganathan U"],
+      ["23P641","Velan S"],["23P642","Vijayabaskar G D"],["23P643","Vishal N"],
+      ["24P902","Ashil Jeferry M"],["24P904","Lingeswaran D"],["24P905","Matheshwaran A"],
+      ["24P906","Mohammed Safirul Haq M"],["24P907","Santhosh R"],["24P908","Sri Hari G M"],
+      ["24P909","Sriram T"],["24P910","Suriyavarman M"],["24P911","Surya N J"],
+      ["24P912","Thamizhselvam K"],["24P913","Vijay Kumar T"],["24P914","Vishal M"]
+    ]
+  },
+  "TWM": {
+    name: "Tutor Ward Meeting",
+    tutor: "Vigneswaran C",
+    students: [
+      ["23P601","Aathisaran P"],["23P602","Aathithiya M"],["23P603","Aishaa Nihar Z"],
+      ["23P604","Ajayraj V"],["23P605","Ari Prasanna V"],["23P606","Arun Ramanathan U"],
+      ["23P607","Ashok Kumar T"],["23P608","Bhagavath N"],["23P610","Devadharshini R"],
+      ["23P611","Dharneesh R"],["23P612","Dhivagar A"],["23P613","Ganesh Narayanan"],
+      ["23P614","Hareswara S M"],["23P616","Jeyanth J"],["23P617","Kancia Roslin Mary S"],
+      ["23P618","Karthick P"],["23P619","Kishore T"],["23P620","Kishore Kannan B"],
+      ["23P621","Lalith Kumar J A"],["23P622","Mathan S"],["23P624","Mugeshpandi B"],
+      ["23P627","Peo Daniel I"],["23P628","Perarasu R"],["23P630","Prashanth D"],
+      ["23P631","Prithi P"],["23P632","Raghav D S"],["23P633","Rinu Joseph R"],
+      ["23P635","Sandhiya M"],["23P636","Sanjay K"],["23P637","Saravanan M"],
+      ["23P638","Sivani B S"],["23P639","Sree Pranesh J"],["23P640","Vanmeeganathan U"],
+      ["23P641","Velan S"],["23P642","Vijayabaskar G D"],["23P643","Vishal N"],
+      ["24P902","Ashil Jeferry M"],["24P904","Lingeswaran D"],["24P905","Matheshwaran A"],
+      ["24P906","Mohammed Safirul Haq M"],["24P907","Santhosh R"],["24P908","Sri Hari G M"],
+      ["24P909","Sriram T"],["24P910","Suriyavarman M"],["24P911","Surya N J"],
+      ["24P912","Thamizhselvam K"],["24P913","Vijay Kumar T"],["24P914","Vishal M"]
+    ]
+  }
+};
+
+// ---- SEM 8 (BE Prod (SW), Even Sem 2026) ----
+// Elective 23P011 roster comes from the course details PDF; core courses use the full class list.
+const fullClass = electivesRaw["TWM"].students;
+const sem8Raw = {
+  "23P011": {
+    name: "Sustainable Mobility and Logistics",
+    tutor: "Jagatheeshkumar S",
+    students: [
+      ["23P601","Aathisaran P"],["23P602","Aathithiya M"],["23P603","Aishaa Nihar Z"],
+      ["23P604","Ajayraj V"],["23P605","Ari Prasanna V"],["23P606","Arun Ramanathan U"],
+      ["23P607","Ashok Kumar T"],["23P611","Dharneesh R"],["23P612","Dhivagar A"],
+      ["23P617","Kancia Roslin Mary S"],["23P618","Karthick P"],["23P619","Kishore T"],
+      ["23P620","Kishore Kannan B"],["23P621","Lalith Kumar J A"],["23P631","Prithi P"],
+      ["23P632","Raghav D S"],["23P633","Rinu Joseph R"],["23P635","Sandhiya M"],
+      ["23P638","Sivani B S"],["23P641","Velan S"],["23P642","Vijayabaskar G D"],
+      ["23P106","Arul Prakash"],["23P114","Kumaran P"],["23P115","Logeshwar P S"],
+      ["23P123","Praveen Kumar E"],["23P204","Akshath Ramesh"],["24P405","Nivendhran T A"],
+      ["24P910","Suriyavarman M"]
+    ]
+  },
+  "23P611": { name: "CAD, CAM, CAE Laboratory", tutor: "Jagatheeshkumar S / Muthuram N", students: fullClass },
+  "23P612": { name: "Innovation Practices", tutor: "Mohanraj R / Vigneswaran C", students: fullClass },
+  "23P504": { name: "Production Tooling", tutor: "Pratheesh Kumar M R / Naveen Anthuvan R", students: fullClass },
+  "23P505": { name: "Fluid Power Automation", tutor: "Renjith J Bright / Vigneswaran C", students: fullClass },
+  "23P601": { name: "Quantitative Methods in Management", tutor: "Rajasudha R", students: fullClass },
+  "23P603": { name: "Design for Manufacture and Assembly", tutor: "Rajesh R / Jagatheeshkumar S", students: fullClass },
+  "TWM": { name: "Tutor Ward Meeting", tutor: "Vigneswaran C", students: fullClass }
+};
+const semData = { 7: electivesRaw, 8: sem8Raw };
+
+// build stateful subject store, each keeps its own roster + absent state
+const subjects = {};
+let globalId = 1;
+Object.keys(semData).forEach(sem => {
+  subjects[sem] = {};
+  Object.keys(semData[sem]).forEach(code => {
+    const src = semData[sem][code];
+    subjects[sem][code] = {
+      code,
+      name: src.name,
+      tutor: src.tutor,
+      students: src.students.map(([roll, name]) => ({id: globalId++, roll, name, absent:false}))
+    };
+  });
+});
+
+let currentSem = '8'; // app opens on Sem 8 by default
+let currentCode = Object.keys(subjects[currentSem])[0];
+let editMode = false;
+
+const subjectSelect = document.getElementById('subjectSelect');
+const subjectMeta = document.getElementById('subjectMeta');
+const rosterBody = document.getElementById('rosterBody');
+const editToggleBtn = document.getElementById('editToggleBtn');
+const addRowBar = document.getElementById('addRowBar');
+const removeHeader = document.getElementById('removeHeader');
+const totalChip = document.getElementById('totalChip');
+const presentChip = document.getElementById('presentChip');
+const absentChip = document.getElementById('absentChip');
+const classDateInput = document.getElementById('classDate');
+
+classDateInput.value = new Date().toISOString().slice(0,10);
+
+const semSelect = document.getElementById('semSelect');
+
+function populateSubjects(){
+  subjectSelect.innerHTML = '';
+  Object.keys(subjects[currentSem]).forEach(code => {
+    const opt = document.createElement('option');
+    opt.value = code;
+    opt.textContent = `${code} - ${subjects[currentSem][code].name}`;
+    subjectSelect.appendChild(opt);
+  });
+  subjectSelect.value = currentCode;
+}
+semSelect.value = currentSem;
+populateSubjects();
+
+semSelect.addEventListener('change', () => {
+  currentSem = semSelect.value;
+  currentCode = Object.keys(subjects[currentSem])[0];
+  editMode = false;
+  editToggleBtn.textContent = 'Edit roster';
+  editToggleBtn.classList.add('primary');
+  populateSubjects();
+  render();
+});
+
+subjectSelect.addEventListener('change', () => {
+  currentCode = subjectSelect.value;
+  editMode = false;
+  editToggleBtn.textContent = 'Edit roster';
+  editToggleBtn.classList.add('primary');
+  render();
+});
+
+function formatDateForMessage(isoDate){
+  if(!isoDate) return '';
+  const d = new Date(isoDate + 'T00:00:00');
+  return d.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+}
+
+function currentSubject(){ return subjects[currentSem][currentCode]; }
+
+function render(){
+  const subj = currentSubject();
+  subjectMeta.textContent = `${subj.students.length} students - Staff: ${subj.tutor}`;
+
+  rosterBody.innerHTML = '';
+  if(subj.students.length === 0){
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = editMode ? 5 : 4;
+    td.className = 'empty-note';
+    td.textContent = 'No students in this list yet. Use "Add student" to build the roster.';
+    tr.appendChild(td);
+    rosterBody.appendChild(tr);
+  }
+
+  subj.students.forEach((s, idx) => {
+    const tr = document.createElement('tr');
+    if(s.absent) tr.classList.add('is-absent');
+
+    const tdSno = document.createElement('td');
+    tdSno.className = 'col-sno';
+    tdSno.textContent = idx+1;
+    tr.appendChild(tdSno);
+
+    const tdRoll = document.createElement('td');
+    tdRoll.className = 'roll-cell';
+    if(editMode){
+      const input = document.createElement('input');
+      input.className = 'editable-input roll-input';
+      input.value = s.roll;
+      input.addEventListener('input', e => { s.roll = e.target.value; });
+      tdRoll.appendChild(input);
+    } else {
+      tdRoll.textContent = s.roll;
+    }
+    tr.appendChild(tdRoll);
+
+    const tdName = document.createElement('td');
+    tdName.className = 'name-cell';
+    if(editMode){
+      const input = document.createElement('input');
+      input.className = 'editable-input';
+      input.value = s.name;
+      input.addEventListener('input', e => { s.name = e.target.value; });
+      tdName.appendChild(input);
+    } else {
+      tdName.textContent = s.name;
+    }
+    tr.appendChild(tdName);
+
+    const tdCheck = document.createElement('td');
+    tdCheck.className = 'col-check';
+    const toggle = document.createElement('button');
+    toggle.className = 'absent-toggle' + (s.absent ? ' checked' : '');
+    toggle.addEventListener('click', () => { s.absent = !s.absent; render(); });
+    tdCheck.appendChild(toggle);
+    tr.appendChild(tdCheck);
+
+    if(editMode){
+      const tdRemove = document.createElement('td');
+      tdRemove.className = 'col-remove';
+      const removeBtn = document.createElement('button');
+      removeBtn.className = 'remove-row-btn';
+      removeBtn.textContent = '\u2715';
+      removeBtn.addEventListener('click', () => {
+        subj.students = subj.students.filter(x => x.id !== s.id);
+        render();
+      });
+      tdRemove.appendChild(removeBtn);
+      tr.appendChild(tdRemove);
+    }
+
+    rosterBody.appendChild(tr);
+  });
+
+  const total = subj.students.length;
+  const absentCount = subj.students.filter(s=>s.absent).length;
+  totalChip.textContent = `Total ${total}`;
+  presentChip.textContent = `Present ${total - absentCount}`;
+  absentChip.textContent = `Absent ${absentCount}`;
+
+  removeHeader.style.display = editMode ? '' : 'none';
+  addRowBar.style.display = editMode ? 'flex' : 'none';
+}
+
+editToggleBtn.addEventListener('click', () => {
+  editMode = !editMode;
+  editToggleBtn.textContent = editMode ? 'Done editing' : 'Edit roster';
+  editToggleBtn.classList.toggle('primary', !editMode);
+  render();
+});
+
+document.getElementById('markAllPresentBtn').addEventListener('click', () => {
+  currentSubject().students.forEach(s => s.absent = false);
+  render();
+});
+
+document.getElementById('addRowBtn').addEventListener('click', () => {
+  currentSubject().students.push({id: globalId++, roll:'', name:'', absent:false});
+  render();
+});
+
+// ---- Share flow ----
+const modalOverlay = document.getElementById('modalOverlay');
+const shareText = document.getElementById('shareText');
+const shareFab = document.getElementById('shareFab');
+const closeModalBtn = document.getElementById('closeModalBtn');
+const resetTextBtn = document.getElementById('resetTextBtn');
+const sendWhatsappBtn = document.getElementById('sendWhatsappBtn');
+
+function buildDefaultMessage(){
+  const subj = currentSubject();
+  const dateStr = formatDateForMessage(classDateInput.value);
+  const absentees = subj.students.filter(s => s.absent);
+  let msg = `*${subj.name}* (${subj.code})\nDate: ${dateStr}\n\n`;
+  if(absentees.length === 0){
+    msg += 'All students present today.';
+  } else {
+    msg += `Absent (${absentees.length}):\n`;
+    absentees.forEach((s,i) => {
+      msg += `${i+1}. ${s.roll} - ${s.name}\n`;
+    });
+  }
+  return msg;
+}
+
+shareFab.addEventListener('click', () => {
+  shareText.value = buildDefaultMessage();
+  modalOverlay.classList.add('open');
+});
+
+closeModalBtn.addEventListener('click', () => modalOverlay.classList.remove('open'));
+modalOverlay.addEventListener('click', (e) => { if(e.target === modalOverlay) modalOverlay.classList.remove('open'); });
+resetTextBtn.addEventListener('click', () => { shareText.value = buildDefaultMessage(); });
+
+sendWhatsappBtn.addEventListener('click', () => {
+  const encoded = encodeURIComponent(shareText.value);
+  window.open(`https://wa.me/?text=${encoded}`, '_blank');
+});
+
+render();
+</script>
+</body>
+</html>
